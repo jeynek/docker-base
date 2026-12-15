@@ -99,6 +99,18 @@ RUN \
             S6_OVERLAY_ARCH="${S6_OVERLAY_ARCH:-aarch64}" \
             TEMPIO_ARCH="${TEMPIO_ARCH:-aarch64}" \
             ;; \
+        arm) \
+            case "${TARGETVARIANT}" in \
+                v6) \
+                    S6_OVERLAY_ARCH="${S6_OVERLAY_ARCH:-armhf}" \
+                    TEMPIO_ARCH="${TEMPIO_ARCH:-armhf}" \
+                    ;; \
+                *) \
+                    S6_OVERLAY_ARCH="${S6_OVERLAY_ARCH:-arm}" \
+                    TEMPIO_ARCH="${TEMPIO_ARCH:-armv7}" \
+                    ;; \
+            esac \
+            ;; \
     esac \
     && echo "Selected from TARGETARCH=${TARGETARCH} arch-specific" \
         " S6_OVERLAY_ARCH=${S6_OVERLAY_ARCH:=${TARGETARCH}}" \
