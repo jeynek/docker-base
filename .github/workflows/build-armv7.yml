@@ -11,6 +11,7 @@ on:
           - both
           - base
           - python
+          - debian
       push:
         description: "Push images to GHCR"
         type: boolean
@@ -149,3 +150,58 @@ jobs:
           provenance: false
           cache-from: type=registry,ref=ghcr.io/${{ env.OWNER }}/armv7-base-python:buildcache
           cache-to: type=registry,ref=ghcr.io/${{ env.OWNER }}/armv7-base-python:buildcache,mode=max
+
+  debian:
+    name: Build armv7 Debian base
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'debian'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    steps:
+      - name: Show host architecture
+        run: |
+          uname -m
+          uname -a
+
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up QEMU (armv7 user-mode emulation)
+        uses: docker/setup-qemu-action@v4.4.0
+        with:
+          platforms: arm
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+        with:
+          driver: docker-container
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push armv7-base-debian:trixie
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: debian
+          file: debian/Dockerfile
+          platforms: linux/arm/v7
+          push: ${{ inputs.push == true }}
+          tags: |
+            ghcr.io/${{ env.OWNER }}/armv7-base-debian:trixie
+            ghcr.io/${{ env.OWNER }}/armv7-base-debian:latest
+          build-args: |
+            BASE_IMAGE=debian
+            DEBIAN_VERSION=trixie
+          labels: |
+            io.hass.type=base
+            io.hass.base.name=debian
+            io.hass.arch=armv7
+            io.hass.base.arch=armv7
+            io.hass.base.version=${{ env.BASE_VERSION }}
+            io.hass.base.image=debian:trixie-slim
+          provenance: false
+          cache-from: type=registry,ref=ghcr.io/${{ env.OWNER }}/armv7-base-debian:buildcache
+          cache-to: type=registry,ref=ghcr.io/${{ env.OWNER }}/armv7-base-debian:buildcache,mode=max
